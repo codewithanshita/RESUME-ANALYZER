@@ -1,0 +1,19 @@
+{
+  "name": "resume-analyzer",
+  "version": "3.0.0",
+  "description": "AI-powered ATS Resume Analyzer",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "concurrently \"cd server && npm start\" \"cd client && npm run dev\"",
+    "server": "cd server && npm start",
+    "client": "cd client && npm run dev",
+    "install:all": "cd server && npm install && cd ../client && npm install"
+  },
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.1"
+  }
+}
