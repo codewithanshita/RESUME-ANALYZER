@@ -5,6 +5,14 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/api/health",
+      "destination": "/api/health.js"
+    },
+    {
+      "source": "/api/upload",
+      "destination": "/api/upload.js"
+    },
+    {
       "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }

@@ -1,5 +1,13 @@
 # ✅ DEPLOYMENT VERIFICATION CHECKLIST - Professional ATS Resume Analyzer
 
+## 🌐 Production Hosting Configuration
+
+- [ ] Deploy the `server/` directory as a Node.js service; the static client deployment does not run the Express server.
+- [ ] Set `GOOGLE_API_KEY` on the server host and set `CLIENT_ORIGIN` to the deployed frontend origin.
+- [ ] Verify `https://your-api-host/health` returns a successful JSON response.
+- [ ] Set the client build environment variable `VITE_API_URL` to `https://your-api-host` (no trailing slash), then redeploy the client.
+- [ ] Keep the Google API key out of all client environment variables.
+
 ## 🚀 Pre-Deployment Requirements
 
 ### Environment Setup

@@ -10,6 +10,16 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const developmentOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:5000'
+];
+const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set([...developmentOrigins, ...configuredOrigins]);
 
 // Configuration
 const CONFIG = {
@@ -18,8 +28,11 @@ const CONFIG = {
   RETRY_DELAY_BASE: 1000,
   MAX_FILE_SIZE: 15 * 1024 * 1024, // 15MB
   TEMP_DIR: 'uploads',
-  REQUEST_TIMEOUT: 30000
+  REQUEST_TIMEOUT: 150000
 };
+
+// Get the frontend URL from environment or use default
+const frontendUrl = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
 // Initialize Google AI
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
@@ -27,7 +40,18 @@ const MODEL_NAME = process.env.MODEL_NAME || 'gemini-2.0-flash';
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:3000', 'http://localhost:5000'],
+  origin: (origin, callback) => {
+    // Allow the configured frontend URL or origins from env
+    if (!origin || allowedOrigins.has(origin) || origin === frontendUrl) {
+      return callback(null, true);
+    }
+    // In production, be more strict about CORS
+    if (process.env.NODE_ENV === 'production') {
+      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+    }
+    // In development, allow all origins for debugging
+    return callback(null, true);
+  },
   credentials: true
 }));
 app.use(express.json({ limit: '50mb' }));
@@ -1435,10 +1459,12 @@ app.use((req, res) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`🚀 Resume Analyzer Server running on http://localhost:${PORT}`);
-  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-});
+// Start the standalone server only when this file is run directly.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Resume Analyzer Server running on http://localhost:${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  });
+}
 
 module.exports = app;

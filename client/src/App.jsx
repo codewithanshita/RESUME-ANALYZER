@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiRotateCcw, FiDownload } from 'react-icons/fi';
-import axios from 'axios';
 import './App.css';
+import api, { isApiConfigured } from './services/api';
 import FileUpload from './components/FileUpload';
 import LoadingSpinner from './components/LoadingSpinner';
 import ThemeToggle from './components/ThemeToggle';
@@ -69,12 +69,17 @@ function App() {
 
   const uploadResume = async () => {
     if (!file) { setError('Please select a PDF file'); return; }
+    if (!isApiConfigured) {
+      setError('The analysis service is not configured for this deployment. Set VITE_API_URL to your deployed backend URL, then redeploy the client.');
+      return;
+    }
+
     const fd = new FormData();
     fd.append('resume', file);
     if (jobDescription) fd.append('jobDescription', jobDescription);
     try {
       setLoading(true); setError('');
-      const res = await axios.post('http://localhost:5000/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 });
+      const res = await api.post('/upload', fd, { timeout: 180000 });
       if (res.data.success) {
         setAnalysis(res.data.data.analysis);
         const item = { id: Date.now(), fileName: file.name, date: new Date().toLocaleString(), analysis: res.data.data.analysis };
@@ -83,7 +88,16 @@ function App() {
         localStorage.setItem('resumeHistory', JSON.stringify(h));
         setActiveTab('profile');
       } else { setError(res.data.message || 'Analysis failed'); }
-    } catch (e) { setError(e.response?.data?.message || e.message || 'Upload failed'); } finally { setLoading(false); }
+    } catch (e) {
+      setError(
+        e.response?.data?.message ||
+        (e.code === 'ECONNABORTED'
+          ? 'Analysis timed out. Please try again.'
+          : !e.response
+            ? 'Unable to reach the analysis server. Check that the backend is running and VITE_API_URL points to it.'
+            : e.message || 'Upload failed')
+      );
+    } finally { setLoading(false); }
   };
 
   const renderContent = () => {

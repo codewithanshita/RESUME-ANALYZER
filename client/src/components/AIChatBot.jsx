@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiSend, FiMessageSquare, FiX, FiUser, FiCpu } from 'react-icons/fi';
-import axios from 'axios';
+import api from '../services/api';
 
 const suggestedQuestions = [
   "How can I improve my resume?",
@@ -46,7 +46,7 @@ export default function AIChatBot({ analysis }) {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:5000/chat', {
+      const res = await api.post('/chat', {
         message: text.trim(),
         analysis,
         history: messages.slice(-10)

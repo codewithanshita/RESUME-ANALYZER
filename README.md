@@ -64,6 +64,16 @@ A modern, full-stack web application that analyzes resumes using Google's Gemini
    http://localhost:5173
    ```
 
+## 🌐 Production Deployment
+
+The client and API must both be deployed; the API cannot run on a visitor's `localhost`.
+
+1. Deploy the `server/` directory to a Node.js host and configure `GOOGLE_API_KEY` and `CLIENT_ORIGIN` there. Set `CLIENT_ORIGIN` to the deployed client URL (multiple comma-separated origins are supported). Confirm `https://your-api-host/health` returns JSON.
+2. In the client deployment settings, set `VITE_API_URL` to the API's base URL, for example `https://your-api-host` (no trailing slash).
+3. Redeploy the client after setting `VITE_API_URL`; Vite embeds this value at build time.
+
+The Vite development server proxies `/api` to `http://localhost:5000`, so local development does not need a `VITE_API_URL`. Keep `GOOGLE_API_KEY` on the server only.
+
 ## 📁 Project Structure
 
 ```
